@@ -1,30 +1,28 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View, StatusBar as RNStatusBar, FlatList, Button, Alert, Platform, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TextInput, View, StatusBar as RNStatusBar, FlatList, Button, Platform, Image } from 'react-native';
 import IOSButton from './components/IOSButton';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { JosefinSans_400Regular } from '@expo-google-fonts/josefin-sans';
-
 import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import { useDispatch, useSelector } from 'react-redux';
+import { addTodo, deleteTodo } from './features/todos/todosSlice';
 
-const generateId = () => `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
 export default function App() {
   const [inputValue, setInputValue] = useState("")
-  const [todos, setTodos] = useState([])
+  const todos = useSelector(state => state.todos.todos)
+  const dispatch = useDispatch();
 
   const handleAddTodo = () => {
     if (!inputValue.trim()) return;
-    setTodos(prev => [{
-      id: generateId(),
-      title: inputValue,
-    }, ...prev])
+    dispatch(addTodo(inputValue))
     setInputValue("")
   }
 
   const handleDeleteTodo = (id) => {
-    setTodos(prev => prev.filter(el => el.id !== id));
+    dispatch(deleteTodo(id))
   }
 
   const [loaded, error] = useFonts({
@@ -36,14 +34,12 @@ export default function App() {
       <SafeAreaView style={styles.container} edges={['left', 'right']}>
 
         <Image source={require("./assets/Bitmap.png")} style={styles.image} resizeMode='cover' />
-        {/* <Image source={require("./assets/Combined Shape.png")} style={styles.moonImage} resizeMode='cover'/> */}
 
         <View style={styles.contentContainer}>
 
-
           <View style={styles.header}>
 
-            <Image source={require("./assets/TODO 2.png")} style={styles.littleImage} resizeMethod='cover' />
+            <Image source={require("./assets/TODO 2.png")} resizeMethod='cover' />
             <Ionicons name="moon" size={24} color="white" />
 
           </View>
@@ -75,7 +71,6 @@ export default function App() {
           />
         </View>
 
-
         <StatusBar style="auto" />
       </SafeAreaView>
     </SafeAreaProvider>
@@ -88,21 +83,9 @@ const Item = ({ title, id, isLast, onDelete }) => (
     isLast && styles.itemLast,
   ]}>
     <Text style={styles.title}>{title}</Text>
-    {/* <MyButton title="x" onPress={() => {onDelete(id)}} /> */}
     <EvilIcons name='close' size={32} onPress={() => onDelete(id)} />
   </View>
 );
-
-const MyButton = ({ onPress, title, textColor }) => {
-  return (
-    <TouchableOpacity onPress={onPress} style={styles.button}>
-      <Text style={[styles.buttonText, { color: textColor }]}>
-        {title}
-      </Text>
-    </TouchableOpacity>
-  );
-};
-
 
 const styles = StyleSheet.create({
   container: {
@@ -123,9 +106,6 @@ const styles = StyleSheet.create({
     paddingVertical: 40
   },
   input: {
-    // marginTop: 40,
-    // marginLeft: 24,
-    // marginRight: 24,
     height: 48,
     borderRadius: 5,
     paddingHorizontal: 24,
@@ -136,7 +116,6 @@ const styles = StyleSheet.create({
   item: {
     backgroundColor: '#fff',
     padding: 24,
-    // marginHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#979797",
     flexDirection: "row",
@@ -156,16 +135,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     width: "100%",
   },
-  littleImage: {
-    // ...StyleSheet.absoluteFillObject,
-    // marginTop: 48,
-    // marginLeft: 24
-  },
-  moonImage: {
-    ...StyleSheet.absoluteFillObject,
-    marginTop: 48,
-    marginLeft: 360
-  },
   createButton: {
     marginTop: 20,
     margin: "auto",
@@ -173,14 +142,5 @@ const styles = StyleSheet.create({
     width: 300,
     display: "flex",
     alignItems: "center"
-  },
-  button: {
-    backgroundColor: 'white',
-    padding: 5,
-    borderRadius: 5,
-    alignItems: 'center',
-  },
-  buttonText: {
-    fontSize: 20,
   },
 });
